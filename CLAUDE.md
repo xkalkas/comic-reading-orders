@@ -1,6 +1,6 @@
 # Marvel reading order
 
-A personal, local-only checklist for reading Marvel from Alias (2001) to Avengers vs. X-Men (2012), built around omnibuses. Vite, React and TypeScript, no server. One user. A Flutter and Supabase version may come later, so the reading data stays plain JSON and saving stays behind one interface.
+A personal, local-only checklist for reading Marvel's Event Era, from The Sentry (2000) to Secret Wars (2015), by character. Omnibuses decide the order. Other eras will follow, and an issue read in one counts in all. Vite, React and TypeScript, no server. One user. A Flutter and Supabase version may come later, so the reading data stays plain JSON and saving stays behind one interface.
 
 AI is a full part of this project. This file and `.claude/` are tracked in Git.
 
@@ -17,15 +17,17 @@ AI is a full part of this project. This file and `.claude/` are tracked in Git.
 
 ## Reading data
 
-`phases.json` is the order, `books.json` is what each book contains, `issues.json` is generated, `starter.json` seeds the first run.
+`phases.json` is the order, `characters.json` the buttons that filter it, `books.json` is what each book contains, `issues.json` is generated, `starter.json` seeds the first run.
 
 - **Issue references** look like `Thor Vol 3 #1-12,600-603,620.1`. Series names and volume numbers are the ones on marvel.fandom.com, which are not always Marvel's own.
 - **Tiers:** `essential` is the main path, `extra` is worth reading, `deep` is for completists. The user's priorities, highest first: Thor, Avengers, events, X-Men, Captain America, preparation for Hickman.
 - **Sources:** the wiki API, then the publisher's listing. Where they disagree on a book's contents, the publisher wins. League of Comic Geeks blocks automated reading; don't try to get around it.
+- **There is one master order.** Characters are tags on its steps, never separate lists. A book's own order decides within that book; between books, release dates and then published guides.
+- **Big events are trimmed.** A step with `mainSeries` shows that series plus the selected characters' own `series` from `characters.json`. Other steps show whole.
 - **Order inside a woven event** follows release dates and story sense. Check it against `released` in `issues.json`.
 - **Every chapter in a book must be in a step.** Sketchbooks, guidebooks and similar go in `backMatter`.
 - **Each issue belongs to one step.** The only exceptions are Mighty Avengers #13 and #18, listed in the tests.
-- **`shelf`:** `core` books are recommended purchases. `optional` books are alternatives to reading digitally.
+- **`shelf`:** when several books collect an issue, `core` ones are named before `optional` ones. The app doesn't show which books the user owns, but `owned` stays in saved progress.
 - **Notes** are one or two short sentences: why to read it, or where it fits. Avoid spoilers beyond what is there now.
 - Keep one step or book per line, so diffs stay readable.
 - After any change to issues: `npm run data:refresh`, then `npm test`. Never edit `issues.json` by hand.

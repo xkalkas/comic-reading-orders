@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
 import { Backup } from "./components/Backup";
+import { Characters } from "./components/Characters";
 import { NextUp } from "./components/NextUp";
-import { Shelf } from "./components/Shelf";
 import { StepRow } from "./components/StepRow";
-import { books, inLevel, phases, steps, TIERS } from "./lib/catalog";
+import { characters, countRead, inLevel, phases, steps, stepsFor, TIERS } from "./lib/catalog";
 import { issueLabel } from "./lib/format";
 import type { ProgressStore } from "./lib/store";
 import type { Step } from "./lib/types";
@@ -11,9 +10,6 @@ import { useProgress } from "./lib/useProgress";
 
 export function App({ store }: { store: ProgressStore }) {
   const { progress, error, notice, setNotice, commit, update, setRead } = useProgress(store);
-  const [bookId, setBookId] = useState<string | null>(null);
-  const book = books.find((book) => book.id === bookId);
-  const inBook = useMemo(() => new Set(book?.contents), [book]);
 
   if (error) {
     return <p className="message">{error}</p>;
@@ -22,27 +18,31 @@ export function App({ store }: { store: ProgressStore }) {
     return null;
   }
 
-  const { read, owned, skipped, settings } = progress;
+  const { read, skipped, settings } = progress;
+  const { characters: selected } = settings;
   const isDone = (step: Step) => step.issues.every((issueId) => read[issueId]);
   const isSkipped = (step: Step) => skipped.includes(step.id);
-  const active = steps.filter((step) => inLevel(step.tier, settings.level) && !isSkipped(step));
-  const wanted = new Set(active.flatMap((step) => step.issues));
-  const readCount = [...wanted].filter((issueId) => read[issueId]).length;
-  const toBuy = books.filter((book) => book.shelf === "core" && !owned.includes(book.id)).length;
-  const next = active.find((step) => !isDone(step));
+  const isActive = (step: Step) => inLevel(step.tier, settings.level) && !isSkipped(step);
 
-  // One book shows all its chapters, whatever the level.
-  const visible = (step: Step) =>
-    (book ? step.issues.some((issueId) => inBook.has(issueId)) : inLevel(step.tier, settings.level)) &&
-    !(settings.hideFinished && (isDone(step) || isSkipped(step)));
+  const percentRead = (id: string) => {
+    const count = countRead(stepsFor(steps, [id]).filter(isActive), read);
+    // Rounded down, so 100% means finished.
+    return count.total ? Math.floor((count.read / count.total) * 100) : 0;
+  };
+
+  const active = stepsFor(steps, selected).filter(isActive);
+  const count = countRead(active, read);
+  const next = active.find((step) => !isDone(step));
+  const isVisible = (step: Step) =>
+    inLevel(step.tier, settings.level) && !(settings.hideFinished && (isDone(step) || isSkipped(step)));
 
   const setSettings = (change: Partial<typeof settings>) =>
     update((latest) => ({ settings: { ...latest.settings, ...change } }));
 
-  const showStep = (id: string) => {
-    setBookId(null);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
-  };
+  const toggleCharacter = (id: string) =>
+    setSettings({ characters: selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id] });
+
+  const showStep = (id: string) => document.getElementById(id)?.scrollIntoView({ block: "center" });
 
   return (
     <>
@@ -50,15 +50,14 @@ export function App({ store }: { store: ProgressStore }) {
         <div className="wrap top">
           <h1>Marvel reading order</h1>
           <p>
-            {readCount} of {wanted.size} issues read, {toBuy} {toBuy === 1 ? "book" : "books"} to buy
+            {count.read} of {count.total} issues read
           </p>
         </div>
-        <Shelf
-          books={books.filter((book) => book.shelf === "core" || settings.level !== "essential" || owned.includes(book.id))}
-          owned={owned}
-          read={read}
-          selected={bookId}
-          onSelect={(id) => setBookId(id === bookId ? null : id)}
+        <Characters
+          characters={characters.map((character) => ({ ...character, percent: percentRead(character.id) }))}
+          selected={selected}
+          onToggle={toggleCharacter}
+          onClear={() => setSettings({ characters: [] })}
         />
       </header>
 
@@ -66,7 +65,6 @@ export function App({ store }: { store: ProgressStore }) {
         <NextUp
           step={next}
           read={read}
-          owned={owned}
           onRead={(id) => setRead([id], true, `${issueLabel(id)} read`)}
           onShow={showStep}
         />
@@ -76,11 +74,8 @@ export function App({ store }: { store: ProgressStore }) {
             {TIERS.map((tier) => (
               <button
                 key={tier.id}
-                aria-pressed={!book && settings.level === tier.id}
-                onClick={() => {
-                  setBookId(null);
-                  setSettings({ level: tier.id });
-                }}
+                aria-pressed={settings.level === tier.id}
+                onClick={() => setSettings({ level: tier.id })}
               >
                 {tier.label}
               </button>
@@ -94,41 +89,19 @@ export function App({ store }: { store: ProgressStore }) {
           </button>
         </div>
 
-        {book ? (
-          <div className="bookbar">
-            <div>
-              <h2>{book.title}</h2>
-              <p>
-                {book.contents.length} issues, all shown below in reading order.
-                {book.shelf === "optional" && " An alternative to reading these digitally."}
-                {book.backMatter.length > 0 && ` Also inside: ${book.backMatter.join("; ")}.`}
-              </p>
-            </div>
-            <div className="actions">
-              <button
-                onClick={() =>
-                  update((latest) => ({
-                    owned: latest.owned.includes(book.id)
-                      ? latest.owned.filter((ownedId) => ownedId !== book.id)
-                      : [...latest.owned, book.id],
-                  }))
-                }
-              >
-                {owned.includes(book.id) ? "I don't own this" : "I own this"}
-              </button>
-              <button onClick={() => setBookId(null)}>Show all books</button>
-            </div>
-          </div>
-        ) : (
-          <p className="hint">Tap a spine to see everything inside that book. Dashed spines are ones you don't own.</p>
-        )}
+        <p className="hint">
+          {selected.length
+            ? "Big events show their main series and these characters' own chapters."
+            : "Pick one or more characters to see only their reading order."}
+        </p>
 
         {phases.map((phase) => {
-          const shown = phase.steps.filter(visible);
+          const inPhase = stepsFor(phase.steps, selected);
+          const shown = inPhase.filter(isVisible);
           if (!shown.length) {
             return null;
           }
-          const counted = phase.steps.filter((step) => (book ? shown.includes(step) : active.includes(step)));
+          const counted = inPhase.filter(isActive);
           return (
             <section key={phase.id}>
               <div className="phase">
@@ -143,9 +116,8 @@ export function App({ store }: { store: ProgressStore }) {
                     key={step.id}
                     step={step}
                     read={read}
-                    owned={owned}
                     skipped={isSkipped(step)}
-                    isNext={step === next}
+                    isNext={step.id === next?.id}
                     onRead={setRead}
                     onSkip={() =>
                       update(
@@ -170,7 +142,7 @@ export function App({ store }: { store: ProgressStore }) {
         <div className="wrap">
           <h2>Then you're ready for</h2>
           <p>
-            Avengers vs. X-Men #0–12, Thor: God of Thunder by Jason Aaron (you own both omnibuses), and Avengers by
+            Avengers vs. X-Men #0–12, Thor: God of Thunder by Jason Aaron, and Avengers by
             Jonathan Hickman on the way to Secret Wars (2015).
           </p>
         </div>

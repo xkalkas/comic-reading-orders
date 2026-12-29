@@ -5,18 +5,17 @@ import type { Step } from "../lib/types";
 interface Props {
   step?: Step;
   read: Record<string, string>;
-  owned: string[];
   onRead: (issueId: string) => void;
   onShow: (stepId: string) => void;
 }
 
-export function NextUp({ step, read, owned, onRead, onShow }: Props) {
+export function NextUp({ step, read, onRead, onShow }: Props) {
   if (!step) {
     return (
       <div className="next">
         <div>
           <h2>All caught up</h2>
-          <p>Avengers vs. X-Men is next. You can also add extras below.</p>
+          <p>Show more below, or pick other characters.</p>
         </div>
       </div>
     );
@@ -24,8 +23,8 @@ export function NextUp({ step, read, owned, onRead, onShow }: Props) {
   const left = step.issues.filter((issueId) => !read[issueId]);
   const id = left[0];
   // Work out the place from the whole step, so it doesn't jump between books.
-  const place = placesFor(step.issues, owned).find((place) => place.issues.includes(id))!;
-  const where = place.kind === "digital" ? "Digital" : place.book!.title + (place.kind === "buy" ? " (to buy)" : "");
+  const place = placesFor(step.issues).find((place) => place.issues.includes(id))!;
+  const where = place.book?.title ?? "Digital";
   return (
     <div className="next">
       <div>

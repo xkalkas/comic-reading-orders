@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { alternativesFor, issues, placesFor } from "../lib/catalog";
+import { issues, placesFor } from "../lib/catalog";
 import { issueLabel, summarize } from "../lib/format";
 import { wikiUrl } from "../lib/refs";
 import type { Step } from "../lib/types";
@@ -7,31 +7,26 @@ import type { Step } from "../lib/types";
 interface Props {
   step: Step;
   read: Record<string, string>;
-  owned: string[];
   skipped: boolean;
   isNext: boolean;
   onRead: (ids: string[], read: boolean, notice?: string) => void;
   onSkip: () => void;
 }
 
-export function StepRow({ step, read, owned, skipped, isNext, onRead, onSkip }: Props) {
+export function StepRow({ step, read, skipped, isNext, onRead, onSkip }: Props) {
   const [open, setOpen] = useState(false);
   const count = step.issues.filter((issueId) => read[issueId]).length;
   const done = count === step.issues.length;
-  const places = placesFor(step.issues, owned);
-  const alternatives = alternativesFor(places);
+  const places = placesFor(step.issues);
   const range = summarize(step.issues, step.title);
   const firstUnread = step.issues.findIndex((issueId) => !read[issueId]);
   const listId = `issues-${step.id}`;
 
-  const placeOf = (id: string) => {
-    const place = places.find((candidate) => candidate.issues.includes(id))!;
-    return place.kind === "digital" ? "Digital" : place.book!.spine;
-  };
+  const placeOf = (id: string) => places.find((place) => place.issues.includes(id))?.book?.spine ?? "Digital";
 
   const placeText = places
     .map((place) => {
-      const name = place.kind === "digital" ? "Digital" : place.kind === "buy" ? `To buy: ${place.book!.spine}` : place.book!.spine;
+      const name = place.book?.spine ?? "Digital";
       return places.length > 1 ? `${name} (${place.issues.length})` : name;
     })
     .join(" + ");
@@ -59,7 +54,6 @@ export function StepRow({ step, read, owned, skipped, isNext, onRead, onSkip }: 
         {step.tier !== "essential" && <span className={`tier ${step.tier}`}>{step.tier === "extra" ? "Extra" : "Deep cut"}</span>}
         <p>
           <span className="place">{skipped ? "Skipped" : placeText}</span> {step.note}
-          {alternatives.length > 0 && ` Also collected in: ${alternatives.map((book) => book.title).join(", ")}.`}
         </p>
       </div>
       <div className="actions">

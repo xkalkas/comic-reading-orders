@@ -5,6 +5,10 @@ export interface Step {
   title: string;
   tier: Tier;
   event?: boolean;
+  /** Ids of the characters whose reading order includes this step. */
+  characters: string[];
+  /** Set on events that weave several characters' series together. Always shown; the rest is trimmed. */
+  mainSeries?: string;
   note: string;
   /** Issue ids in reading order. */
   issues: string[];
@@ -15,13 +19,18 @@ export interface Phase {
   years: string;
   steps: Step[];
 }
+export interface Character {
+  id: string;
+  label: string;
+  color: string;
+  /** Series that count as this character's own chapters inside an event. */
+  series: string[];
+}
 export interface Book {
   id: string;
   spine: string;
   title: string;
-  color: string;
-  height: number;
-  /** "optional" books are alternatives to reading digitally. */
+  /** "core" books are named first when an issue is in several. */
   shelf: "core" | "optional";
   contents: string[];
   backMatter: string[];
@@ -35,7 +44,9 @@ export interface Progress {
   version: 1;
   /** Issue id to the ISO time it was marked read. */
   read: Record<string, string>;
+  /** Not shown at the moment. Kept so saved lists and backups survive. */
   owned: string[];
   skipped: string[];
-  settings: { level: Tier; hideFinished: boolean };
+  /** No characters selected means everyone. */
+  settings: { level: Tier; hideFinished: boolean; characters: string[] };
 }

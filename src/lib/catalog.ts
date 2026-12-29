@@ -1,8 +1,9 @@
 import booksJson from "../data/books.json";
+import charactersJson from "../data/characters.json";
 import issuesJson from "../data/issues.json";
 import phasesJson from "../data/phases.json";
-import { expandRef } from "./refs";
-import type { Book, IssueInfo, Phase, Step, Tier } from "./types";
+import { expandRef, seriesOf } from "./refs";
+import type { Book, Character, IssueInfo, Phase, Step, Tier } from "./types";
 
 export const TIERS: { id: Tier; label: string }[] = [
   { id: "essential", label: "Essentials" },
@@ -12,6 +13,7 @@ export const TIERS: { id: Tier; label: string }[] = [
 const rank: Record<Tier, number> = { essential: 0, extra: 1, deep: 2 };
 export const inLevel = (tier: Tier, level: Tier) => rank[tier] <= rank[level];
 
+export const characters: Character[] = charactersJson;
 export const issues = issuesJson as Record<string, IssueInfo>;
 export const phases: Phase[] = phasesJson.map((phase) => ({
   ...phase,
@@ -30,21 +32,44 @@ for (const book of books) {
 }
 export const booksWith = (id: string) => booksByIssue.get(id) ?? [];
 
+/** The part of a step that belongs to the selected characters. Events are trimmed to their main series and those characters' own. */
+export function issuesShown(step: Step, selected: string[]): string[] {
+  if (!selected.length) {
+    return step.issues;
+  }
+  if (!step.characters.some((id) => selected.includes(id))) {
+    return [];
+  }
+  if (!step.mainSeries) {
+    return step.issues;
+  }
+  const own = characters.filter((character) => selected.includes(character.id)).flatMap((character) => character.series);
+  return step.issues.filter((issueId) => [step.mainSeries, ...own].includes(seriesOf(issueId)));
+}
+
+/** Steps cut down to the selected characters, without the ones they don't appear in. */
+export const stepsFor = (list: Step[], selected: string[]): Step[] =>
+  list.map((step) => ({ ...step, issues: issuesShown(step, selected) })).filter((step) => step.issues.length > 0);
+
+/** Counts each issue once, even when two steps share it. */
+export function countRead(list: Step[], read: Record<string, string>) {
+  const issueIds = [...new Set(list.flatMap((step) => step.issues))];
+  return { total: issueIds.length, read: issueIds.filter((issueId) => read[issueId]).length };
+}
+
 export interface Place {
-  kind: "owned" | "buy" | "digital";
+  /** Missing when no listed book collects these issues. */
   book?: Book;
   issues: string[];
 }
 
-/** Works out where to read a step: books on the shelf first, then books to buy, then digital. */
-export function placesFor(issueIds: string[], owned: string[]): Place[] {
+/** Finds the fewest books that collect a step, core books first. What's left is read digitally. */
+export function placesFor(issueIds: string[]): Place[] {
   const left = new Set(issueIds);
   const places: Place[] = [];
-  const candidates = [...new Set(issueIds.flatMap(booksWith))].filter(
-    (book) => owned.includes(book.id) || book.shelf === "core",
-  );
-  for (const kind of ["owned", "buy"] as const) {
-    const pool = candidates.filter((book) => owned.includes(book.id) === (kind === "owned"));
+  const candidates = [...new Set(issueIds.flatMap(booksWith))];
+  for (const shelf of ["core", "optional"] as const) {
+    const pool = candidates.filter((book) => book.shelf === shelf);
     for (;;) {
       const best = pool
         .map((book) => ({ book, issues: book.contents.filter((issueId) => left.has(issueId)) }))
@@ -53,17 +78,11 @@ export function placesFor(issueIds: string[], owned: string[]): Place[] {
         break;
       }
       best.issues.forEach((issueId) => left.delete(issueId));
-      places.push({ kind, ...best });
+      places.push(best);
     }
   }
   if (left.size) {
-    places.push({ kind: "digital", issues: issueIds.filter((issueId) => left.has(issueId)) });
+    places.push({ issues: issueIds.filter((issueId) => left.has(issueId)) });
   }
   return places;
-}
-
-/** Optional books that would cover issues otherwise read digitally. */
-export function alternativesFor(places: Place[]): Book[] {
-  const digital = places.find((place) => place.kind === "digital")?.issues ?? [];
-  return [...new Set(digital.flatMap(booksWith))].filter((book) => book.shelf === "optional");
 }

@@ -1,3 +1,4 @@
+import characters from "../data/characters.json";
 import starter from "../data/starter.json";
 import { expandRef } from "./refs";
 import type { Progress } from "./types";
@@ -21,7 +22,7 @@ export function starterProgress(now = new Date().toISOString()): Progress {
     read: Object.fromEntries(starter.read.flatMap(expandRef).map((id) => [id, now])),
     owned: starter.owned,
     skipped: [],
-    settings: { level: "essential", hideFinished: false },
+    settings: { level: "essential", hideFinished: false, characters: [] },
   };
 }
 
@@ -36,12 +37,18 @@ export function parseProgress(text: string): Progress {
     throw new Error("This isn't a reading progress file.");
   }
   const level = ["essential", "extra", "deep"].includes(data.settings?.level) ? data.settings.level : "essential";
+  // Missing in progress saved before characters existed.
+  const selected = isStringList(data.settings?.characters) ? data.settings.characters : [];
   return {
     version: 1,
     read: data.read,
     owned: data.owned,
     skipped: data.skipped,
-    settings: { level, hideFinished: !!data.settings?.hideFinished },
+    settings: {
+      level,
+      hideFinished: !!data.settings?.hideFinished,
+      characters: characters.map((character) => character.id).filter((id) => selected.includes(id)),
+    },
   };
 }
 
