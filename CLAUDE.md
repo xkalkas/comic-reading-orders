@@ -85,7 +85,7 @@ Add the Thor by Fraction omnibus
 - Everything Burns is woven across both books
 ```
 
-AI attribution lines are welcome here.
+No AI attribution in commits or pull requests: no `Co-Authored-By` or "Generated with" lines. The user is the only author.
 
 ## Replies
 
