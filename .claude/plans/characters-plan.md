@@ -85,7 +85,7 @@ Each part leaves the app working and is one commit.
 
 1. **Buttons (done):** tag the current 128 steps, build the character view, remove the shelf, apply the new opening order and add Marvels.
 2. **Avengers vs. X-Men to Secret Wars (done).**
-3. **The earlier gaps.**
+3. **The earlier gaps (done).**
 
 ## Out of scope
 
