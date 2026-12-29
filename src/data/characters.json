@@ -1,14 +1,16 @@
 [
-{"id":"avengers","label":"Avengers","color":"#c4a02c","series":["New Avengers Vol 1","Dark Avengers Vol 1","New Avengers Finale Vol 1","Civil War: The Confession Vol 1"]},
-{"id":"thor","label":"Thor","color":"#5b8bd0","series":["Thor Vol 3"]},
-{"id":"loki","label":"Loki","color":"#3f9b5a","series":["Siege: Loki Vol 1","Journey Into Mystery Vol 4","Thor Vol 3"]},
+{"id":"avengers","label":"Avengers","color":"#c4a02c","series":["New Avengers Vol 1","Dark Avengers Vol 1","New Avengers Finale Vol 1","Civil War: The Confession Vol 1","Avengers Vol 4","New Avengers Vol 2","Avengers Vol 5","New Avengers Vol 3","Free Comic Book Day 2015 (Secret Wars) Vol 1"]},
+{"id":"thor","label":"Thor","color":"#5b8bd0","series":["Thor Vol 3","Thors Vol 1"]},
+{"id":"loki","label":"Loki","color":"#3f9b5a","series":["Siege: Loki Vol 1","Journey Into Mystery Vol 4","Thor Vol 3","Loki: Agent of Asgard Vol 1"]},
 {"id":"captain-america","label":"Captain America","color":"#3566c8","series":["Captain America Vol 5","Civil War: The Confession Vol 1"]},
 {"id":"iron-man","label":"Iron Man","color":"#d9632b","series":["Civil War: The Confession Vol 1"]},
 {"id":"hulk","label":"Hulk","color":"#58a63a","series":[]},
 {"id":"spider-man","label":"Spider-Man","color":"#e0484f","series":["Amazing Spider-Man Vol 2"]},
 {"id":"fantastic-four","label":"Fantastic Four","color":"#3ba3dc","series":[]},
-{"id":"x-men","label":"X-Men","color":"#e3bf2f","series":[]},
+{"id":"x-men","label":"X-Men","color":"#e3bf2f","series":["Uncanny X-Men Vol 2","Wolverine & the X-Men Vol 1"]},
 {"id":"sentry","label":"Sentry","color":"#d99a1e","series":["Dark Avengers Vol 1"]},
 {"id":"jessica-jones","label":"Jessica Jones","color":"#a4568a","series":[]},
-{"id":"young-avengers","label":"Young Avengers","color":"#8a6fd1","series":[]}
+{"id":"young-avengers","label":"Young Avengers","color":"#8a6fd1","series":[]},
+{"id":"daredevil","label":"Daredevil","color":"#d8323c","series":[]},
+{"id":"guardians","label":"Guardians of the Galaxy","color":"#7f8fe0","series":[]}
 ]

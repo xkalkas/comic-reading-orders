@@ -34,6 +34,8 @@ export interface Book {
   shelf: "core" | "optional";
   contents: string[];
   backMatter: string[];
+  /** Chapters that belong to a later era, so no step has them. */
+  later?: string[];
 }
 export interface IssueInfo {
   title?: string;
@@ -41,7 +43,7 @@ export interface IssueInfo {
 }
 /** Everything the user has saved. Reading is stored per issue, never per step. */
 export interface Progress {
-  version: 1;
+  version: 2;
   /** Issue id to the ISO time it was marked read. */
   read: Record<string, string>;
   /** Not shown at the moment. Kept so saved lists and backups survive. */

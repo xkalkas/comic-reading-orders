@@ -1,6 +1,6 @@
 # Comic reading orders
 
-Personal checklists for reading comics in order. The first one, and the only one so far, is Marvel's Event Era. It starts with The Sentry (2000) and will run to Secret Wars (2015). So far it reaches the doorstep of Avengers vs. X-Men (2012). Pick one or more characters to see only their reading order. It runs locally and saves in the browser.
+Personal checklists for reading comics in order. The first one, and the only one so far, is Marvel's Event Era. It runs from The Sentry (2000) to Secret Wars (2015). Pick one or more characters to see only their reading order. It runs locally and saves in the browser.
 
 ## Run it
 

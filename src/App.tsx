@@ -140,10 +140,10 @@ export function App({ store }: { store: ProgressStore }) {
 
       <footer>
         <div className="wrap">
-          <h2>Then you're ready for</h2>
+          <h2>The end of the Event Era</h2>
           <p>
-            Avengers vs. X-Men #0–12, Thor: God of Thunder by Jason Aaron, and Avengers by
-            Jonathan Hickman on the way to Secret Wars (2015).
+            Jason Aaron's story goes on in The Mighty Thor (2015), at the end of the same omnibus. Later eras will
+            get their own reading order here, and what you've read will carry over.
           </p>
         </div>
       </footer>

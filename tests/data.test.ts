@@ -29,6 +29,10 @@ describe("reading data", () => {
       expect(book.contents.filter((issueId) => !covered.has(issueId)), book.title).toEqual([]);
     }
   });
+  it("keeps chapters of a later era out of the steps", () => {
+    const covered = new Set(steps.flatMap((step) => step.issues));
+    expect(books.flatMap((book) => (book.later ?? []).flatMap(expandRef)).filter((issueId) => covered.has(issueId))).toEqual([]);
+  });
   it("knows every issue from the wiki", () => {
     const all = [...steps.flatMap((step) => step.issues), ...books.flatMap((book) => book.contents)];
     expect(all.filter((issueId) => !issues[issueId])).toEqual([]);
@@ -92,8 +96,14 @@ describe("saved progress", () => {
   it("loads progress saved before characters existed", () => {
     const progress = starterProgress();
     const { characters: _characters, ...oldSettings } = progress.settings;
-    const old = { ...progress, skipped: ["mighty3"], settings: { ...oldSettings, level: "deep" } };
-    expect(parseProgress(JSON.stringify(old))).toEqual({ ...old, settings: { ...old.settings, characters: [] } });
+    const old = { ...progress, version: 1, skipped: ["mighty3"], settings: { ...oldSettings, level: "deep" } };
+    expect(parseProgress(JSON.stringify(old))).toEqual({ ...old, version: 2, settings: { ...old.settings, characters: [] } });
+  });
+  it("moves old Extremis ticks to the right series, once", () => {
+    const load = (version: number, id: string) =>
+      Object.keys(parseProgress(JSON.stringify({ ...starterProgress(), version, read: { [id]: "2026-01-01" } })).read);
+    expect(load(1, "Iron Man Vol 4 #6")).toEqual(["Invincible Iron Man Vol 1 #6"]);
+    expect(load(2, "Iron Man Vol 4 #6")).toEqual(["Iron Man Vol 4 #6"]);
   });
   it("drops characters it doesn't know", () => {
     const progress = starterProgress();

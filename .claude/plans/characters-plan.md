@@ -24,7 +24,7 @@ Replace the omnibus shelf with character buttons. Clicking one shows that charac
 
 ## Saved data
 
-`settings` gains `characters: string[]`, default `[]`. `parseProgress` (`src/lib/store.ts`) fills it in when missing and drops unknown ids, so existing progress and old backups keep working. `version` stays 1. The key and port don't change.
+`settings` gains `characters: string[]`, default `[]`. `parseProgress` (`src/lib/store.ts`) fills it in when missing and drops unknown ids, so existing progress and old backups keep working. `version` went to 2 in part 2, to move ticks for Extremis off the wrong series. The key and port don't change.
 
 ## Code
 
@@ -84,7 +84,7 @@ That roughly doubles the app, from 1,255 issues to about 2,300. Tiers keep it re
 Each part leaves the app working and is one commit.
 
 1. **Buttons (done):** tag the current 128 steps, build the character view, remove the shelf, apply the new opening order and add Marvels.
-2. **Avengers vs. X-Men to Secret Wars.**
+2. **Avengers vs. X-Men to Secret Wars (done).**
 3. **The earlier gaps.**
 
 ## Out of scope

@@ -18,7 +18,7 @@ const KEY = "marvel-reading-order";
 
 export function starterProgress(now = new Date().toISOString()): Progress {
   return {
-    version: 1,
+    version: 2,
     read: Object.fromEntries(starter.read.flatMap(expandRef).map((id) => [id, now])),
     owned: starter.owned,
     skipped: [],
@@ -29,19 +29,26 @@ export function starterProgress(now = new Date().toISOString()): Progress {
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
 
+/** Version 1 listed Extremis as Iron Man Vol 4 #1-6, which is really the 2012 series. */
+function moveExtremis(read: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(read).map(([id, time]) => [id.replace(/^Iron Man Vol 4 #([1-6])$/, "Invincible Iron Man Vol 1 #$1"), time]),
+  );
+}
+
 /** Checks saved or imported data. Throws when it isn't a progress file. */
 export function parseProgress(text: string): Progress {
   const data = JSON.parse(text);
   const readOk = data?.read && typeof data.read === "object" && isStringList(Object.values(data.read));
-  if (data?.version !== 1 || !readOk || !isStringList(data.owned) || !isStringList(data.skipped)) {
+  if (![1, 2].includes(data?.version) || !readOk || !isStringList(data.owned) || !isStringList(data.skipped)) {
     throw new Error("This isn't a reading progress file.");
   }
   const level = ["essential", "extra", "deep"].includes(data.settings?.level) ? data.settings.level : "essential";
   // Missing in progress saved before characters existed.
   const selected = isStringList(data.settings?.characters) ? data.settings.characters : [];
   return {
-    version: 1,
-    read: data.read,
+    version: 2,
+    read: data.version === 1 ? moveExtremis(data.read) : data.read,
     owned: data.owned,
     skipped: data.skipped,
     settings: {
