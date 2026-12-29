@@ -1,6 +1,6 @@
-# Marvel reading order
+# Comic reading orders
 
-A personal checklist for reading Marvel from Alias (2001) to the doorstep of Avengers vs. X-Men (2012), built around omnibuses. It runs locally and saves in the browser.
+Personal checklists for reading comics in order. The first one, and the only one so far, covers Marvel from Alias (2001) to the doorstep of Avengers vs. X-Men (2012), built around omnibuses. It runs locally and saves in the browser.
 
 ## Run it
 
